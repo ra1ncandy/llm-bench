@@ -1,0 +1,26 @@
+{
+  "_comment": "Pevna rubrika pre LLM-as-judge. Bez pevnych kriterii by judge hodnotil 'podla nalady' - toto robi hodnotenie konzistentne a meratelne. pass_threshold = od akeho vazeneho priemeru je vystup PASS.",
+  "pass_threshold": 3.5,
+  "criteria": [
+    {
+      "name": "relevancia",
+      "weight": 0.30,
+      "description": "Odpoveda vystup presne na zadanu ulohu? 0 = mimo temy, 5 = presne a uplne"
+    },
+    {
+      "name": "struktura",
+      "weight": 0.20,
+      "description": "Je vystup logicky usporiadany a citatelny? 0 = chaos, 5 = jasna struktura"
+    },
+    {
+      "name": "faktickost",
+      "weight": 0.30,
+      "description": "Su tvrdenia spravne a bez vymyslenych faktov? 0 = halucinacie, 5 = overitelne a presne"
+    },
+    {
+      "name": "dodrzanie_zadania",
+      "weight": 0.20,
+      "description": "Splnil format, dlzku a obmedzenia zadania? 0 = ignoroval, 5 = presne dodrzal"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "_comment": "Modely cez OpenRouter. Ceny su USD za 1M tokenov - OVER SI aktualne na openrouter.ai/models, menia sa. 'strengths' pouziva selektor na vyber modelu podla typu ulohy.",
+  "models": [
+    {
+      "id": "anthropic/claude-sonnet-4.5",
+      "tier": "premium",
+      "in_price": 3.0,
+      "out_price": 15.0,
+      "strengths": ["reasoning", "factual", "long_form"],
+      "notes": "Najstabilnejsi vystup, silny alignment - presny ale drahy a niekedy prilis opatrny"
+    },
+    {
+      "id": "moonshotai/kimi-k2",
+      "tier": "open-strong",
+      "in_price": 0.5,
+      "out_price": 2.0,
+      "strengths": ["frontend", "general", "long_form"],
+      "notes": "Najschopnejsi open-source, swarm pristup, radovo lacnejsi, bez alignment prekazok"
+    },
+    {
+      "id": "qwen/qwen-2.5-72b-instruct",
+      "tier": "open-mid",
+      "in_price": 0.35,
+      "out_price": 0.4,
+      "strengths": ["general", "structured", "coding"],
+      "notes": "Dobry pomer cena/vykon na strukturovany vystup"
+    },
+    {
+      "id": "google/gemma-2-9b-it:free",
+      "tier": "free",
+      "in_price": 0.0,
+      "out_price": 0.0,
+      "strengths": ["short_form", "general"],
+      "notes": "Zadarmo - vhodny na jednoduche ulohy a baseline"
+    }
+  ],
+  "judge_model": "qwen/qwen-2.5-72b-instruct",
+  "_judge_note": "Judge je INY model nez generatory (znizuje self-bias). Volime stredne silny a lacny - judge bezi na kazdy vystup, drahy by zbytocne predrazil benchmark."
+}

@@ -1,0 +1,168 @@
+{
+  "name": "LLM Bench Routed Content Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-demo-trigger",
+      "name": "Manual Demo Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [120, 260]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { task_type: \"article\", keyword: \"navratnost fotovoltaiky\", title: \"Ako vypocitat navratnost fotovoltaiky\" } }];"
+      },
+      "id": "mock-content-task",
+      "name": "Mock Content Task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [380, 260]
+    },
+    {
+      "parameters": {
+        "command": "python -m engine.selector {{ $json.task_type || \"article\" }}",
+        "cwd": "/home/ra1ncandy/llm-bench"
+      },
+      "id": "select-model-engine",
+      "name": "Select Model (engine)",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [650, 260]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const out = JSON.parse($json.stdout);\nreturn { json: { chosen_model: out.model, reason: out.reason, selector_source: out.source, task_type: \"article\" } };"
+      },
+      "id": "parse-model-choice",
+      "name": "Parse Model Choice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [920, 260]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const model = $json.chosen_model;\nreturn { json: { ...$json, article_draft: `# Ako vypocitat navratnost fotovoltaiky\\n\\nVybrany model: ${model}.\\n\\nNavratnost fotovoltaiky zavisi od ceny systemu, rocnej vyroby, vlastnej spotreby, ceny elektriny a servisnych nakladov. V demo rezime tento uzol nevola ziadne externe API a vracia kratky mock draft na kontrolu workflowu.`, generation_mode: \"mock\" } };"
+      },
+      "id": "mock-generate-content",
+      "name": "Mock Generate Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1190, 260]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const lengthOk = String($json.article_draft || '').length > 120;\nconst hasModel = Boolean($json.chosen_model);\nconst quality_score = lengthOk && hasModel ? 86 : 45;\nreturn { json: { ...$json, quality_score, quality_status: quality_score >= 80 ? \"ready\" : \"needs_review\" } };"
+      },
+      "id": "quality-check",
+      "name": "Quality Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1460, 260]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "return { json: { final_status: $json.quality_status, chosen_model: $json.chosen_model, reason: $json.reason, quality_score: $json.quality_score, article_draft: $json.article_draft, no_external_write: true } };"
+      },
+      "id": "noop-dashboard-update",
+      "name": "NoOp Dashboard Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1730, 260]
+    },
+    {
+      "parameters": {
+        "content": "Demo branch without external credentials. Manual Trigger -> mock task -> Python selector -> parser -> mock generation -> quality check -> NoOp final object.",
+        "height": 220,
+        "width": 420,
+        "color": 4
+      },
+      "id": "demo-note",
+      "name": "Demo Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [360, -20]
+    }
+  ],
+  "connections": {
+    "Manual Demo Trigger": {
+      "main": [
+        [
+          {
+            "node": "Mock Content Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Content Task": {
+      "main": [
+        [
+          {
+            "node": "Select Model (engine)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Model (engine)": {
+      "main": [
+        [
+          {
+            "node": "Parse Model Choice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Model Choice": {
+      "main": [
+        [
+          {
+            "node": "Mock Generate Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock Generate Content": {
+      "main": [
+        [
+          {
+            "node": "Quality Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quality Check": {
+      "main": [
+        [
+          {
+            "node": "NoOp Dashboard Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "versionId": "local-demo",
+  "triggerCount": 1,
+  "tags": []
+}
