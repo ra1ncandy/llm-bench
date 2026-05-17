@@ -197,3 +197,31 @@ Useful next steps:
 - Add richer content tasks with source-grounding requirements.
 - Compare judge scores with human review on a small sample.
 - Add screenshots in `docs/screenshots/`.
+
+## Screenshoty
+
+### n8n workflow
+
+n8n workflow ukazuje human-in-the-loop pipeline pre AI-asistovanú tvorbu článkov o fotovoltike.  
+Pripravuje návrh obsahu, kontrolu kvality a návrhy interného linkovania, ale výstupy automaticky nepublikuje.
+
+![n8n workflow](docs/screenshots/n8n-workflow.png)
+
+### Demo benchmark
+
+Demo režim funguje bez API kľúča a používa deterministické mock dáta.  
+Výstupom je štruktúrovaný report, ktorý následne používa selector.
+
+![Demo benchmark](docs/screenshots/demo-run.png)
+
+### Výstup selectoru
+
+Selector vracia JSON rozhodnutie, ktoré môže použiť automatizačný nástroj ako n8n.
+
+![Výstup selectoru](docs/screenshots/selector-output.png)
+
+### Vygenerovaný demo report
+
+Report je jasne označený ako demo dáta a nemá sa interpretovať ako live meranie modelov.
+
+![Vygenerovaný demo report](docs/screenshots/demo-report.png)
