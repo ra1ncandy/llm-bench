@@ -7,7 +7,7 @@
       "in_price": 3.0,
       "out_price": 15.0,
       "strengths": ["reasoning", "factual", "long_form"],
-      "notes": "Najstabilnejsi vystup, silny alignment - presny ale drahy a niekedy prilis opatrny"
+      "notes": "Silny model pre narocnejsie ulohy; drahsi a niekedy opatrnejsi"
     },
     {
       "id": "moonshotai/kimi-k2",
@@ -15,7 +15,7 @@
       "in_price": 0.5,
       "out_price": 2.0,
       "strengths": ["frontend", "general", "long_form"],
-      "notes": "Najschopnejsi open-source, swarm pristup, radovo lacnejsi, bez alignment prekazok"
+      "notes": "Silny open model s dobrym pomerom kvality a ceny pre dlhsie texty"
     },
     {
       "id": "qwen/qwen-2.5-72b-instruct",
@@ -31,7 +31,7 @@
       "in_price": 0.0,
       "out_price": 0.0,
       "strengths": ["short_form", "general"],
-      "notes": "Zadarmo - vhodny na jednoduche ulohy a baseline"
+      "notes": "Bezplatny baseline pre jednoduche ulohy; kvalitu treba overovat"
     }
   ],
   "judge_model": "qwen/qwen-2.5-72b-instruct",

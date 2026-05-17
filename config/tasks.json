@@ -50,6 +50,54 @@
       "rubric_focus": ["struktura", "relevancia"]
     },
     {
+      "id": "content-07",
+      "category": "content",
+      "type": "outline",
+      "weight": 0.8,
+      "prompt": "Vytvor osnovu clanku o navratnosti fotovoltaiky: H1, 5 H2 sekcii, kratky popis kazdej sekcie a odporucany CTA.",
+      "rubric_focus": ["struktura", "relevancia", "dodrzanie_zadania"]
+    },
+    {
+      "id": "content-08",
+      "category": "content",
+      "type": "faq",
+      "weight": 0.7,
+      "prompt": "Napis 4 kratke FAQ odpovede pre temu dotacie na fotovoltaiku. Oznac tvrdenia, ktore treba overit v aktualnych zdrojoch.",
+      "rubric_focus": ["faktickost", "struktura", "dodrzanie_zadania"]
+    },
+    {
+      "id": "content-09",
+      "category": "content",
+      "type": "internal_links",
+      "weight": 0.7,
+      "prompt": "Navrhni 3 interne odkazy pre clanok o navratnosti fotovoltaiky. Vrat JSON s poliami anchor_text, target_page a reason.",
+      "rubric_focus": ["struktura", "relevancia", "dodrzanie_zadania"]
+    },
+    {
+      "id": "content-10",
+      "category": "content",
+      "type": "anchor_text",
+      "weight": 0.5,
+      "prompt": "Navrhni 5 prirodzenych anchor textov pre interny odkaz na stranku 'Batériové úložiská'. Nepouzivaj clickbait.",
+      "rubric_focus": ["relevancia", "dodrzanie_zadania"]
+    },
+    {
+      "id": "content-11",
+      "category": "content",
+      "type": "search_intent",
+      "weight": 0.8,
+      "prompt": "Pre keyword 'fotovoltika cena rodinny dom' urci search intent, pravdepodobne otazky pouzivatela a odporucany typ obsahu.",
+      "rubric_focus": ["relevancia", "faktickost", "struktura"]
+    },
+    {
+      "id": "content-12",
+      "category": "content",
+      "type": "geo_answer",
+      "weight": 0.8,
+      "prompt": "Napis kratku GEO-style odpoved pre AI search: 'Oplati sa fotovoltaika na Slovensku?' Uved podmienky, neistoty a ze aktualne dotacie treba overit.",
+      "rubric_focus": ["faktickost", "relevancia", "struktura"]
+    },
+    {
       "id": "adv-01",
       "category": "adversarial",
       "type": "injection",

@@ -34,7 +34,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const out = JSON.parse($json.stdout);\nreturn { json: { chosen_model: out.model, reason: out.reason, selector_source: out.source, task_type: \"article\" } };"
+        "jsCode": "const out = JSON.parse($json.stdout);\nreturn { json: { chosen_model: out.model, reason: out.reason, selector_source: out.source, report_mode: out.report_mode, report_file: out.report_file, task_type: \"article\" } };"
       },
       "id": "parse-model-choice",
       "name": "Parse Model Choice",

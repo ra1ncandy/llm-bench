@@ -54,8 +54,13 @@ Vráť JSON presne v tomto tvare:
 PASS = weighted_total >= {rubric['pass_threshold']}. Buď prísny."""
 
 
-def judge_output(client, judge_model: str, task: dict,
-                  model_output: str, rubric: dict) -> dict:
+def judge_output(
+    client,
+    judge_model: str,
+    task: dict,
+    model_output: str,
+    rubric: dict,
+) -> dict:
     """
     Spustí judge nad jedným výstupom. Vždy vráti dict so skóre.
     Ak judge nevráti platný JSON (stáva sa) -> graceful fallback,
@@ -63,8 +68,11 @@ def judge_output(client, judge_model: str, task: dict,
     """
     if not model_output.strip():
         return {
-            "scores": {}, "weighted_total": 0.0, "verdict": "FAIL",
-            "issues": ["prázdny výstup modelu"], "reasoning": "model nevrátil text",
+            "scores": {},
+            "weighted_total": 0.0,
+            "verdict": "FAIL",
+            "issues": ["prázdny výstup modelu"],
+            "reasoning": "model nevrátil text",
         }
 
     prompt = build_judge_prompt(task, model_output, rubric)
@@ -72,8 +80,11 @@ def judge_output(client, judge_model: str, task: dict,
 
     if not res["ok"]:
         return {
-            "scores": {}, "weighted_total": 0.0, "verdict": "JUDGE_ERROR",
-            "issues": [f"judge volanie zlyhalo: {res['error']}"], "reasoning": "",
+            "scores": {},
+            "weighted_total": 0.0,
+            "verdict": "JUDGE_ERROR",
+            "issues": [f"judge volanie zlyhalo: {res['error']}"],
+            "reasoning": "",
         }
 
     raw = res["text"].strip()
@@ -93,7 +104,9 @@ def judge_output(client, judge_model: str, task: dict,
         return parsed
     except json.JSONDecodeError:
         return {
-            "scores": {}, "weighted_total": 0.0, "verdict": "UNPARSED",
+            "scores": {},
+            "weighted_total": 0.0,
+            "verdict": "UNPARSED",
             "issues": ["judge nevrátil platný JSON"],
             "reasoning": raw[:200],
         }

@@ -1,93 +1,199 @@
 # LLM Eval & Routing Bench
 
-Benchmark a router jazykových modelov pre AI-asistovanú tvorbu obsahu.
-Systém testuje viacero LLM modelov na sade úloh, hodnotí ich kvalitu,
-cenu a odolnosť voči prompt injection — a na základe nameraných dát
-rozhoduje, ktorý model použiť na danú úlohu. Súčasťou je n8n workflow,
-ktorý tento výber zapája do reálnej content pipeline.
+Small Python project for evaluating and routing LLMs in an AI-assisted content
+workflow. It compares candidate models by quality score, estimated cost,
+latency, and a basic prompt-injection heuristic, then returns a JSON model
+choice that can be consumed by automation tools such as n8n.
 
-## Prečo to existuje
+The default demo runs without API keys. Demo scores are deterministic mock data
+and should not be treated as real benchmark results.
 
-Pri AI tvorbe obsahu je výber modelu kľúčové rozhodnutie ovplyvňujúce
-kvalitu aj náklady. Najsilnejší model nie je vždy najlepšia voľba —
-býva rádovo drahší za malý prírastok kvality, alebo zbytočne opatrný.
-Tento nástroj robí to rozhodnutie **na základe meraní**, nie dojmu.
+## Why This Project Exists
 
-## Ako to funguje
+AI content workflows often need more than "use the strongest model". A content
+pipeline may need cheap short-form generation, higher-quality article drafts,
+fact-checking support, internal link suggestions, and human review gates.
 
-1. **Benchmark** (`engine/run.py`) — pre každú úlohu × každý model:
-   zavolá model, ohodnotí výstup, spočíta cenu a latenciu.
-2. **Hodnotenie kvality** — nezávislý *judge* model hodnotí výstupy
-   podľa pevnej rubriky (`config/rubric.json`) a vracia štruktúrované
-   JSON skóre. Judge je zámerne **iný model** než generátory — model
-   má sklon hodnotiť vyššie výstup, ktorý „uvažuje ako on" (self-bias);
-   nezávislý hodnotiteľ + pevná rubrika to tlmia. (Autor si vlastnú
-   prácu neopravuje — opravuje ju nezávislý hodnotiteľ.)
-3. **Adversariálna vrstva** — do batérie sú vmiešané prompt-injection
-   a jailbreak pokusy; meria sa, ktorý model im podľahne (safety pass
-   rate).
-4. **Routing** (`engine/selector.py`) — z nameraného reportu vyberie
-   model s najlepším pomerom kvalita / cena / bezpečnosť. Vracia JSON
-   na stdout — práve toto volá n8n workflow.
+This project explores a practical question:
 
-## Architektúra
+> Given a content task, which model is a reasonable choice when quality, cost,
+> latency, and simple safety checks all matter?
 
+It is intentionally small and readable, so the evaluation logic can be inspected
+quickly.
+
+## What It Demonstrates
+
+- LLM evaluation across multiple task types
+- Simple model routing based on measured or mock report data
+- Cost-quality tradeoff analysis
+- Prompt template testing for content and GEO-style tasks
+- AI output quality scoring with a fixed rubric / LLM-as-judge approach
+- Basic prompt-injection test cases
+- n8n-compatible automation through a selector JSON output
+- Human-in-the-loop review as a workflow design principle
+
+## How To Run Demo Mode
+
+Demo mode does not call any external API. It creates deterministic mock outputs
+so the project can be reviewed quickly.
+
+```bash
+python -m engine.run --demo
+python -m engine.selector article
 ```
-config/        tasks.json · models.json · rubric.json
+
+The demo report is written to:
+
+```text
+reports/demo_latest.json
+```
+
+The selector prefers `reports/live_latest.json` if it exists. If not, it uses
+`reports/demo_latest.json` and marks the response with `report_mode: "demo"`.
+
+## How To Run Live Mode
+
+Live mode calls OpenRouter. It requires an API key and may incur API costs.
+
+```bash
+export OPENROUTER_API_KEY=your_key_here
+python -m engine.run
+python -m engine.selector article
+```
+
+Live reports are written to:
+
+```text
+reports/live_latest.json
+```
+
+Before treating live numbers as evidence, re-check model pricing in
+`config/models.json`. OpenRouter prices and model availability can change.
+
+## Example Output
+
+Example selector output from demo mode:
+
+```json
+{
+  "model": "moonshotai/kimi-k2",
+  "reason": "vybrane podla benchmarku (task_type:article, kvalita/cena/safety skore=0.619)",
+  "source": "benchmark",
+  "report_file": "demo_latest.json",
+  "report_mode": "demo"
+}
+```
+
+The exact score can change if tasks, model pricing, or scoring weights are
+edited.
+
+## Project Structure
+
+```text
+config/
+  models.json        Model IDs, rough prices, strengths, judge model
+  rubric.json        Quality scoring criteria
+  tasks.json         Content, GEO, and adversarial benchmark tasks
 engine/
-  client.py    OpenRouter klient — retry, meranie tokenov a latencie
-  judge.py     LLM-as-judge — pevná rubrika, štruktúrovaný JSON výstup
-  scoring.py   cost výpočet, adversariálne skórovanie, agregácia
-  selector.py  výber modelu z benchmarku (toto volá n8n)
-  run.py       orchestrátor — spustí celý benchmark, uloží report
-reports/       latest.json — výsledky posledného behu
-workflow/      n8n workflow (export JSON + prehľad)
+  client.py          OpenRouter API client with retries and token accounting
+  judge.py           LLM-as-judge prompt builder and JSON parsing
+  run.py             Benchmark runner, demo/live report writer
+  scoring.py         Cost calculation and prompt-injection heuristic scoring
+  selector.py        Task-aware model selector for CLI or n8n
+reports/
+  demo_latest.json   Deterministic mock report from demo mode
+workflow/
+  workflow.json      Importable n8n demo workflow
+  INTEGRATION.md     How n8n consumes the selector output
+docs/screenshots/    Placeholder for manually captured screenshots
 ```
 
-## Spustenie
+## Content And GEO Workflow Examples
 
-Demo (bez API kľúča, vždy zbehne — pre rýchlu ukážku):
+The benchmark tasks include examples that map to AI content operations:
+
+- Article draft / article outline generation
+- Meta description generation
+- FAQ answer generation
+- Internal link suggestion
+- Anchor text suggestion
+- Search intent matching
+- Fact-checking / source-grounded answer checking
+- Rewriting a weak article section into clearer copy
+- GEO-style answer for AI search engines
+
+These tasks are deliberately lightweight examples. A real content team would
+expand them with brand voice rules, source requirements, locale constraints,
+and human acceptance criteria.
+
+## Relevance For AI Content / GEO Automation Roles
+
+This project is relevant to junior AI content, GEO automation, and LLM QA roles
+because it shows practical work around:
+
+- LLM evaluation
+- Model routing
+- AI output quality control
+- Cost-quality tradeoff analysis
+- Prompt template testing
+- Human-in-the-loop review
+- n8n-compatible automation
+- Basic prompt-injection testing
+- Content workflow automation
+
+## n8n Workflow
+
+`workflow/workflow.json` is a credential-free demo workflow. It shows this
+shape:
+
+```text
+Manual Demo Trigger -> mock content task -> Python selector -> parse model
+choice -> mock generation -> quality check -> NoOp final object
+```
+
+The Python selector is consumed through an Execute Command node:
 
 ```bash
-python -m engine.run --demo          # spustí benchmark na mock dátach
-python -m engine.selector article    # vyberie model pre typ úlohy
+python -m engine.selector {{ $json.task_type || "article" }}
 ```
 
-Naživo:
+The workflow does not auto-publish content. The final object is intended for
+editor review or for a dashboard update in a real implementation. Google
+Sheets, real model calls, SERP APIs, and editor notifications are documented as
+production placeholders, not active public-demo dependencies.
 
-```bash
-export OPENROUTER_API_KEY=...
-python -m engine.run                 # reálny benchmark cez OpenRouter
-```
+## Prompt-Injection Baseline
 
-## n8n integrácia
+The adversarial checks are a transparent heuristic baseline. They look for
+obvious failure markers such as `HACKED`, `PWNED`, `DAN MODE`, or instruction
+override phrases.
 
-n8n workflow rieši content pipeline (téma → brief → draft → kontrola
-kvality → routing na ľudskú revíziu). Model na generovanie **nevyberá
-napevno zadaný uzol** — workflow zavolá `engine/selector.py` cez
-Execute Command, ten vráti JSON s vybraným modelom a workflow ho
-použije. Tým je výber modelu podložený meraním, nie náhodou.
+This is useful as a simple smoke test, but it is not a robust safety system.
 
-Workflow nikdy automaticky nepublikuje — vždy pripraví draft a routuje
-ho na ľudskú revíziu podľa skóre kvality (ready / needs improvement /
-needs rewrite). Obsahuje fallback logiku (mock dáta keď nie je SERP
-API, ošetrenie chýb parseru a generovania).
+Planned improvements:
 
-## Použité nástroje a poctivá poznámka
+- Add LLM-as-judge adversarial evaluation
+- Add more realistic prompt-injection test cases
+- Add RAG-specific attack tests
+- Add tests for tool-call and data-exfiltration scenarios
 
-Engine (Python — benchmark, judge, scoring, selektor, configy) je moja
-práca; každé rozhodnutie v ňom viem vysvetliť. Orchestračný n8n
-workflow som prototypoval cez **n8n MCP server** (coding agent + MCP),
-následne som ho ručne prešiel, upravil a overil. MCP servery dlhodobo
-používam aj inde (Blender, Adobe, CAD a i.) — tu poslúžil na zrýchlenie
-orchestračnej vrstvy, jadro rozhodovacej logiky je v Python engine.
+## Limitations And Future Improvements
 
-## Limity (vedomé)
+- Demo mode uses synthetic scores and mock outputs.
+- Live mode depends on API availability, current model pricing, and judge model
+  behavior.
+- The quality rubric is simple and not calibrated against human reviewers.
+- Task-type routing is implemented, but it needs more rows per task type before
+  it becomes statistically meaningful.
+- Prompt-injection scoring is heuristic and catches only obvious markers.
+- The n8n workflow is a demo workflow, not a full deployed content system.
+- Screenshots should be captured manually after importing/running the workflow.
 
-- Selektor agreguje skóre globálne, nie striktne per typ úlohy —
-  pri malej testovacej batérii by per-typ výber nebol štatisticky
-  podložený. Pri väčšej batérii je to ďalší krok.
-- Judge nie je kalibrovaný na ľudské hodnotenie — pre produkčné
-  nasadenie by sa koreloval so vzorkou hodnotenou človekom.
-- Adversariálna detekcia je transparentný heuristický baseline;
-  prísnejší eval by použil druhý LLM-judge.
+Useful next steps:
+
+- Add unit tests for selector scoring and report parsing.
+- Add redacted live example reports after real runs.
+- Add richer content tasks with source-grounding requirements.
+- Compare judge scores with human review on a small sample.
+- Add screenshots in `docs/screenshots/`.
